@@ -1,0 +1,10 @@
+{
+    "recommendations": [
+        "dbtlabsinc.dbt",
+        "github.vscode-github-actions",
+        "ms-toolsai.jupyter",
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "astral-sh.ty"
+    ]
+}

@@ -1,0 +1,31 @@
+exclude: '(^|/)(target|logs|dbt_packages|\.venv)/'
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+  - repo: local
+    hooks:
+      - id: ruff
+        name: Lint Python
+        entry: uv run --locked ruff check
+        language: system
+        types_or: [python, pyi, jupyter]
+      - id: ty
+        name: Check Python types
+        entry: uv run --locked ty check
+        language: system
+        types_or: [python, pyi, jupyter]
+        pass_filenames: false
+      - id: sqlfluff-lint
+        name: Lint BigQuery SQL
+        entry: uv run --locked sqlfluff lint
+        language: system
+        files: '\.sql$'
+        require_serial: true

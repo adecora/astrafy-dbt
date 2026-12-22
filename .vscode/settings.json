@@ -1,0 +1,29 @@
+{
+  // Default Python interpreter path
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+  // Silence annoying hints
+  "ty.inlayHints.variableTypes": false,
+  "ty.inlayHints.callArgumentNames": true,
+  // Out auto imports
+  "ty.completions.autoImport": false,
+  // Scrolling output in notebooks, to avoid unsmokeable long outputs
+  "notebook.output.scrolling": true,
+  "notebook.lineNumbers": "on",
+  // Compatibility windows-linux
+  "files.eol": "\n",
+  // Nice to not have chaotic lines
+  "editor.rulers": [
+    88,
+    120
+  ],
+  // Zen Mode config
+  "zenMode.centerLayout": false,
+  "zenMode.hideLineNumbers": false,
+  // Reduce my number of spelling mistakes
+  "cSpell.enabled": true,
+  "cSpell.userWords": [
+    "Astrafy",
+    "astrafy"
+  ],
+}
