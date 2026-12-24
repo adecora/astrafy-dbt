@@ -15,7 +15,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "bigquery-magics>=0.15.4",
-    "google-cloud-bigquery>=3.47.2",
+    "google-auth>=2.63.7",
     "ipykernel>=7.4.0",
     "pre-commit>=4.7.0",
     "ruff>=0.17.8",
