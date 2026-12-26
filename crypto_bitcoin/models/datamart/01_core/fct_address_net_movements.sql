@@ -29,4 +29,5 @@ with int_bitcoin_cash__address_movements_prep as (
     qualify not has_coinbase_activity
 )
 
-select * from filtered_addresses
+-- Force PR failure for testing purposes
+select * from filtered_addresse
