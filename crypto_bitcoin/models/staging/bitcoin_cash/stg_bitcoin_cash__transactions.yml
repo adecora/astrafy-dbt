@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: stg_bitcoin_cash__transactions
+    description: >
+      One row per Bitcoin Cash transaction in the latest populated source
+      month and the preceding two calendar months. The latest month can be
+      partial. Input and output arrays preserve source order and omit
+      script_asm and script_hex to reduce storage.
+      {{ doc("bitcoin_cash_units") }}
+    columns:
+      - name: transaction_id
+        description: '{{ doc("bitcoin_cash_transaction_id") }}'
+        data_tests:
+          - unique
+          - not_null
+
+      - name: block_id
+        description: '{{ doc("bitcoin_cash_block_id") }}'
+        data_tests:
+          - not_null
+
+      - name: block_month_date
+        description: '{{ doc("bitcoin_cash_block_month_date") }}'
+        data_tests:
+          - not_null
+
+      - name: block_created_at
+        description: '{{ doc("bitcoin_cash_block_created_at") }}'
+        data_tests:
+          - not_null
+
+      - name: is_coinbase
+        description: '{{ doc("bitcoin_cash_coinbase") }}'
+        data_tests:
+          - not_null
+
+      - name: input_count
+        description: '{{ doc("bitcoin_cash_input_count") }}'
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: output_count
+        description: '{{ doc("bitcoin_cash_output_count") }}'
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: input_amount_satoshis
+        description: '{{ doc("bitcoin_cash_input_amount_satoshis") }}'
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_coinbase"
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: output_amount_satoshis
+        description: '{{ doc("bitcoin_cash_output_amount_satoshis") }}'
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+      - name: fee_amount_satoshis
+        description: '{{ doc("bitcoin_cash_fee_amount_satoshis") }}'
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0

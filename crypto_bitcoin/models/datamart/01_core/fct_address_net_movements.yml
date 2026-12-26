@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: fct_address_net_movements
+    description: >
+      One row per active Bitcoin Cash address with no blockchain coinbase
+      activity during the three staged calendar months. An address with any
+      miner reward in the window is excluded entirely. This rule does not
+      identify the Coinbase exchange. Opening balances are unavailable.
+      {{ doc("bitcoin_cash_units") }}
+    columns:
+      - name: address_sk_id
+        description: '{{ doc("bitcoin_cash_address_sk_id") }}'
+        data_tests:
+          - unique
+          - not_null
+
+      - name: address_nk_id
+        description: '{{ doc("bitcoin_cash_address_nk_id") }}'
+        data_tests:
+          - unique
+          - not_null
+          - dbt_utils.not_empty_string
+
+      - name: as_of_date
+        description: Latest UTC block date in the window before exclusions.
+        data_tests:
+          - not_null
+
+      - name: net_movement_amount_satoshis
+        description: >
+          Received minus spent satoshis during the window. Zero and negative
+          movements are valid. This amount excludes opening balances.
+        data_tests:
+          - not_null
+
+unit_tests:
+  - name: signed_movements_and_coinbase_exclusion
+    model: fct_address_net_movements
+    given:
+      - input: ref('int_bitcoin_cash__address_movements_prep')
+        format: sql
+        rows: |
+          select
+              address as address_sk_id
+              , address as address_nk_id
+              , timestamp(block_date) as block_created_at
+              , reward as is_coinbase
+              , cast(amount as numeric) as movement_amount_satoshis
+          from unnest([
+              struct('credit' as address, '2024-04-01' as block_date,
+                     false as reward, 100 as amount)
+              , ('debit', '2024-04-01', false, -40)
+              , ('both', '2024-04-01', false, 100)
+              , ('both', '2024-04-01', false, -40)
+              , ('zero', '2024-04-01', false, 40)
+              , ('zero', '2024-04-01', false, -40)
+              , ('mixed', '2024-04-01', false, 40)
+              , ('mixed', '2024-05-01', true, 50)
+              , ('miner', '2024-05-01', true, 100)
+          ])
+    expect:
+      rows:
+        - address_nk_id: credit
+          net_movement_amount_satoshis: 100
+          as_of_date: '2024-05-01'
+        - address_nk_id: debit
+          net_movement_amount_satoshis: -40
+          as_of_date: '2024-05-01'
+        - address_nk_id: both
+          net_movement_amount_satoshis: 60
+          as_of_date: '2024-05-01'
+        - address_nk_id: zero
+          net_movement_amount_satoshis: 0
+          as_of_date: '2024-05-01'

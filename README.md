@@ -1,8 +1,8 @@
 # THC: Data transformation with dbt-core / CI with GitHub Actions
 
-- [ ] Materialize a staging table from the raw table `transactions` (dataset ID: `bigquery-public-data.crypto_bitcoin_cash`) that only selects the last three months of data from this raw table.
+- [x] Materialize a staging table from the raw table `transactions` (dataset ID: `bigquery-public-data.crypto_bitcoin_cash`) that only selects the last three months of data from this raw table.
 - [ ] Materialize a data mart table that gives the current balance for all addresses and excludes addresses that has at least one transaction on Coinbase.
-- [ ] Create a GitHub Actions workflow that triggers dbt core to run whenever a new commit is pushed to a pull request or when a pull request is created.
+- [x] Run dbt Core when a pull request opens, reopens, or receives new commits.
 
 ## Setup
 
@@ -18,6 +18,13 @@ Install the Git hook once per clone, then check all tracked files:
 uv run pre-commit install
 uv run pre-commit run --all-files
 ```
+
+## Bitcoin Cash staging and datamart
+
+See the [dbt project guide](crypto_bitcoin/README.md) for the development build, tests, date boundaries, and transaction field definitions.
+
+`datamart.fct_address_net_movements` reports signed three-month changes for addresses without blockchain coinbase activity in that window. A current balance requires opening balances. Coinbase exchange attribution requires an additional data source.
+
 
 ## Agent Skills
 

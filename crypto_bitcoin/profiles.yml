@@ -1,0 +1,11 @@
+crypto_bitcoin:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      dataset: staging
+      method: oauth
+      project: astrafy-alejandro-de-cora-5555
+      threads: 4
+      location: US
+      impersonate_service_account: dbt-user@astrafy-alejandro-de-cora-5555.iam.gserviceaccount.com

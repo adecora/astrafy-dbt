@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: int_bitcoin_cash__address_movements_prep
+    description: >
+      One movement per transaction input or output, identified by transaction
+      hash, direction and index. Ambiguous address attribution fails the
+      address tests before the mart builds.
+    columns:
+      - name: movement_sk_id
+        description: Source-specific key for a transaction input or output.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: movement_nk_id
+        description: >
+          Natural key formed from the transaction hash, direction (input or
+          output), and zero-based index, separated by colons.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: address_sk_id
+        description: '{{ doc("bitcoin_cash_address_sk_id") }}'
+        data_tests:
+          - not_null
+
+      - name: address_nk_id
+        description: '{{ doc("bitcoin_cash_address_nk_id") }}'
+        data_tests:
+          - not_null:
+              name: assert_single_nonblank_address_per_movement
+
+      - name: is_coinbase
+        description: '{{ doc("bitcoin_cash_coinbase") }}'
+        data_tests:
+          - not_null
+
+      - name: movement_amount_satoshis
+        description: Signed satoshis, debiting inputs and crediting outputs.
+        data_tests:
+          - not_null

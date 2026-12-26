@@ -1,0 +1,172 @@
+version: 2
+
+sources:
+  - name: bitcoin_cash
+    description: Bitcoin Cash blockchain data from BigQuery public datasets.
+    database: bigquery-public-data
+    schema: crypto_bitcoin_cash
+
+    tables:
+      - name: transactions
+        description: >
+          Historical Bitcoin Cash transactions, one row per transaction hash.
+          Inputs reference earlier outputs. Each nested amount belongs to the
+          entire input or output, even when it lists multiple addresses.
+          {{ doc("bitcoin_cash_units") }}
+
+        columns:
+          - name: hash
+            data_type: string
+            description: '{{ doc("bitcoin_cash_transaction_id") }}'
+
+          - name: size
+            data_type: int64
+            description: Transaction size in bytes.
+
+          - name: virtual_size
+            data_type: int64
+            description: Virtual transaction size in bytes.
+
+          - name: version
+            data_type: int64
+            description: Transaction protocol version.
+
+          - name: lock_time
+            data_type: int64
+            description: Lock time as a block height or Unix timestamp.
+
+          - name: block_hash
+            data_type: string
+            description: '{{ doc("bitcoin_cash_block_id") }}'
+
+          - name: block_number
+            data_type: int64
+            description: Height of the block containing the transaction.
+
+          - name: block_timestamp
+            data_type: timestamp
+            description: '{{ doc("bitcoin_cash_block_created_at") }}'
+
+          - name: block_timestamp_month
+            data_type: date
+            description: >
+              {{ doc("bitcoin_cash_block_month_date") }}
+              BigQuery partitions the source table on this column.
+
+          - name: input_count
+            data_type: int64
+            description: '{{ doc("bitcoin_cash_input_count") }}'
+
+          - name: output_count
+            data_type: int64
+            description: '{{ doc("bitcoin_cash_output_count") }}'
+
+          - name: input_value
+            data_type: numeric
+            description: '{{ doc("bitcoin_cash_input_amount_satoshis") }}'
+
+          - name: output_value
+            data_type: numeric
+            description: '{{ doc("bitcoin_cash_output_amount_satoshis") }}'
+
+          - name: is_coinbase
+            data_type: bool
+            description: '{{ doc("bitcoin_cash_coinbase") }}'
+
+          - name: fee
+            data_type: numeric
+            description: '{{ doc("bitcoin_cash_fee_amount_satoshis") }}'
+
+          # Transaction inputs
+          - name: inputs
+            data_type: >-
+              array<struct<
+                index int64, spent_transaction_hash string,
+                spent_output_index int64, script_asm string, script_hex string,
+                sequence int64, required_signatures int64, type string,
+                addresses array<string>, value numeric
+              >>
+            description: Array of transaction inputs.
+
+          - name: inputs.index
+            data_type: int64
+            description: Zero-based index of the transaction input.
+
+          - name: inputs.spent_transaction_hash
+            data_type: string
+            description: Hash of the transaction that created the spent output.
+
+          - name: inputs.spent_output_index
+            data_type: int64
+            description: >
+              Spent output: {{ doc("bitcoin_cash_output_index") }}
+
+          - name: inputs.script_asm
+            data_type: string
+            description: Symbolic representation of the input script opcodes.
+
+          - name: inputs.script_hex
+            data_type: string
+            description: Hexadecimal representation of the input script.
+
+          - name: inputs.sequence
+            data_type: int64
+            description: Transaction input sequence number.
+
+          - name: inputs.required_signatures
+            data_type: int64
+            description: >
+              Spent output: {{ doc("bitcoin_cash_required_signatures") }}
+
+          - name: inputs.type
+            data_type: string
+            description: >
+              Spent output: {{ doc("bitcoin_cash_output_type") }}
+
+          - name: inputs.addresses
+            data_type: array<string>
+            description: >
+              Spent output: {{ doc("bitcoin_cash_output_addresses") }}
+
+          - name: inputs.value
+            data_type: numeric
+            description: >
+              Spent output: {{ doc("bitcoin_cash_output_value") }}
+
+          # Transaction outputs
+          - name: outputs
+            data_type: >-
+              array<struct<
+                index int64, script_asm string, script_hex string,
+                required_signatures int64, type string,
+                addresses array<string>, value numeric
+              >>
+            description: Array of transaction outputs.
+
+          - name: outputs.index
+            data_type: int64
+            description: '{{ doc("bitcoin_cash_output_index") }}'
+
+          - name: outputs.script_asm
+            data_type: string
+            description: Symbolic representation of the output script opcodes.
+
+          - name: outputs.script_hex
+            data_type: string
+            description: Hexadecimal representation of the output script.
+
+          - name: outputs.required_signatures
+            data_type: int64
+            description: '{{ doc("bitcoin_cash_required_signatures") }}'
+
+          - name: outputs.type
+            data_type: string
+            description: '{{ doc("bitcoin_cash_output_type") }}'
+
+          - name: outputs.addresses
+            data_type: array<string>
+            description: '{{ doc("bitcoin_cash_output_addresses") }}'
+
+          - name: outputs.value
+            data_type: numeric
+            description: '{{ doc("bitcoin_cash_output_value") }}'

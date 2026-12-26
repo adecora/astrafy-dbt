@@ -7,6 +7,10 @@ large_file_skip_byte_limit = 0
 [sqlfluff:templater:jinja]
 apply_dbt_builtins = True
 
+[sqlfluff:templater:jinja:macros]
+null_safe_surrogate_key = {% macro null_safe_surrogate_key(natural_key) %}to_hex(md5({{ natural_key }})){% endmacro %}
+get_latest_partition_date = {% macro get_latest_partition_date(relation) %}2024-05-01{% endmacro %}
+
 [sqlfluff:indentation]
 indent_unit = space
 tab_space_size = 4
