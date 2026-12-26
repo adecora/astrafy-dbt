@@ -21,3 +21,8 @@ dbt-lint:
 .PHONY: dbt-test
 dbt-test:
 	$(DBT_CMD) test --target $(DBT_TARGET)
+
+.PHONY: dbt-docs
+dbt-docs:
+	$(DBT_CMD) docs generate --target $(DBT_TARGET)
+	$(DBT_CMD) docs serve --target $(DBT_TARGET) --host 127.0.0.1

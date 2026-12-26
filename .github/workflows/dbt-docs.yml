@@ -1,0 +1,61 @@
+name: Publish dbt docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - name: Generate static documentation
+        working-directory: crypto_bitcoin
+        env:
+          DBT_PROFILES_DIR: ${{ runner.temp }}
+          DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+        run: |
+          cat > "$DBT_PROFILES_DIR/profiles.yml" <<'YAML'
+          crypto_bitcoin:
+            target: docs
+            outputs:
+              docs:
+                type: bigquery
+                method: oauth
+                project: dbt-docs-preview
+                dataset: staging
+                location: US
+          YAML
+          uv run --locked --no-dev dbt deps
+          uv run --locked --no-dev dbt parse
+          uv run --locked --no-dev dbt docs generate --no-compile --empty-catalog --static
+          mkdir -p ../_site
+          cp target/static_index.html ../_site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

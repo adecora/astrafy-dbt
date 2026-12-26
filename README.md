@@ -1,23 +1,29 @@
 # THC: Data transformation with dbt-core / CI with GitHub Actions
 
 - [x] Materialize a staging table from the raw table `transactions` (dataset ID: `bigquery-public-data.crypto_bitcoin_cash`) that only selects the last three months of data from this raw table.
-- [ ] Materialize a data mart table that gives the current balance for all addresses and excludes addresses that has at least one transaction on Coinbase.
-- [x] Run dbt Core when a pull request opens, reopens, or receives new commits.
+- [x] Materialize a data mart table that gives the current balance for all addresses and excludes addresses that has at least one transaction on Coinbase.
+- [x] Run dbt Core when a pull request opens or receives new commits.
 
 ## Setup
 
-Install the project and development dependencies with [uv](https://docs.astral.sh/uv/):
+Install [uv](https://docs.astral.sh/uv/), Make, and the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install).
+Check the project and service account in [profiles.yml](crypto_bitcoin/profiles.yml), then run from the repository root:
 
 ```bash
 uv sync --locked
-```
-
-Install the Git hook once per clone, then check all tracked files:
-
-```bash
 uv run pre-commit install
-uv run pre-commit run --all-files
+gcloud auth application-default login
+uv run --locked dbt deps --project-dir crypto_bitcoin --profiles-dir crypto_bitcoin
+make dbt-debug
 ```
+
+| Command | Purpose |
+| --- | --- |
+| `make lint` | Run pre-commit checks on tracked files |
+| `make dbt-lint` | Lint SQL with SQLFluff |
+| `make dbt-run` | Run the models in BigQuery |
+| `make dbt-test` | Run dbt tests |
+| `make dbt-docs` | Generate and serve [local docs](http://127.0.0.1:8080) |
 
 ## Bitcoin Cash staging and datamart
 
@@ -25,6 +31,10 @@ See the [dbt project guide](crypto_bitcoin/README.md) for the development build,
 
 `datamart.fct_address_net_movements` reports signed three-month changes for addresses without blockchain coinbase activity in that window. A current balance requires opening balances. Coinbase exchange attribution requires an additional data source.
 
+## GitHub Actions
+
+- [Validate dbt](.github/workflows/dbt-pr.yml) runs `dbt run --target ci` when a PR opens or receives new commits. Set `DBT_CI_PROJECT` (variable) and `GCP_SA_KEY` (service account JSON secret) in the `dbt-ci` environment. Require the `dbt-build` check on `main` to block merges on failure.
+- [Publish dbt docs](.github/workflows/dbt-docs.yml) deploys to GitHub Pages on pushes to `main` or manual runs. Set **Settings → Pages → Source** to **GitHub Actions**.
 
 ## Agent Skills
 

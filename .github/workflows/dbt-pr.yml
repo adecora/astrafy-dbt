@@ -1,0 +1,85 @@
+name: Validate dbt
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dbt-bigquery-ci
+  cancel-in-progress: false
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    environment: dbt-ci
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: crypto_bitcoin
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - name: Require a trusted branch and CI project
+        working-directory: .
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          DBT_CI_PROJECT: ${{ vars.DBT_CI_PROJECT }}
+          TRUSTED_REPOS: ${{ vars.TRUSTED_REPOS }}
+        run: |
+          trusted=false
+
+          if [[ "$HEAD_REPO" == "$GITHUB_REPOSITORY" ]]; then
+            trusted=true
+          fi
+
+          IFS=',' read -r -a trusted_repos <<< "$TRUSTED_REPOS"
+          for repo in "${trusted_repos[@]}"; do
+            if [[ "$HEAD_REPO" == "$repo" ]]; then
+              trusted=true
+              break
+            fi
+          done
+
+          if [[ "$trusted" != true ]]; then
+            echo "::error::BigQuery validation requires a trusted repository."
+            exit 1
+          fi
+          : "${DBT_CI_PROJECT:?Set DBT_CI_PROJECT in the dbt-ci environment}"
+          echo "DBT_PROFILES_DIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "DBT_CI_PROJECT=$DBT_CI_PROJECT" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Configure dbt and install packages
+        run: |
+          cat > "$DBT_PROFILES_DIR/profiles.yml" <<'YAML'
+          crypto_bitcoin:
+            target: ci
+            outputs:
+              ci:
+                type: bigquery
+                method: service-account
+                keyfile: "{{ env_var('DBT_PROFILES_DIR') }}/dbt-key.json"
+                project: "{{ env_var('DBT_CI_PROJECT') }}"
+                dataset: staging
+                location: US
+                threads: 4
+          YAML
+          uv run --locked --no-dev dbt deps
+
+      - name: Run dbt models
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          : "${GCP_SA_KEY:?Set GCP_SA_KEY in the dbt-ci environment}"
+          umask 077
+          trap 'rm -f "$DBT_PROFILES_DIR/dbt-key.json"' EXIT
+          printf '%s' "$GCP_SA_KEY" > "$DBT_PROFILES_DIR/dbt-key.json"
+          unset GCP_SA_KEY
+          uv run --locked --no-dev dbt run --target ci
