@@ -44,6 +44,10 @@ The project includes agent skills under `.agents/skills/`:
 
 The skill is bundled with the project. No separate installation is required.
 
+## Demo
+
+Watch the [dbt demo](https://drive.google.com/file/d/1OHjo0OAWt0vJOVbPMmMM3L1cKd3xVlcj/view?usp=drive_link).
+
 ## References
 
 - [dbt and BigQuery](https://docs.getdbt.com/guides/bigquery?step=1&version=2)
